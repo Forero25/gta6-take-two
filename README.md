@@ -14,6 +14,8 @@ Estudio de eventos con modelo de mercado (MacKinlay, 1997):
 
 El flujo de GitHub Actions corre cada día hábil después del cierre de Nueva York, así que el evento del lanzamiento se completa solo a medida que pasan las sesiones.
 
+Además: un **p empírico** para cada ventana de dos sesiones (la proporción de pares de sesiones normales de la estimación que se movieron tanto o más, sin suponer normalidad) y el **camino** del retorno anormal acumulado de la sesión −10 a la +10, para ver anticipación o digestión lenta. Doce eventos, incluido el día de las reseñas de la crítica (18-nov-2026).
+
 ## Lo que este proyecto no hace
 
 - **No atribuye todo al juego en los eventos "confundidos".** Tres anuncios llegaron junto con un reporte trimestral; su reacción mezcla GTA VI con el resto de los resultados y se reporta aparte.
