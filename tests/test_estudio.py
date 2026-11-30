@@ -46,3 +46,14 @@ def test_eventos_bien_formados():
     assert len(ids) == len(set(ids))
     for e in EVENTOS:
         assert e["dia0"] >= e["fecha"] and pd.Timestamp(e["dia0"]).dayofweek < 5
+
+
+def test_camino_y_p_empirico():
+    r, d = serie(choque=0.10)
+    out = un_evento(r, "TTWO", "QQQ", str(d.date()))
+    assert out["0_1"]["p_empirico"] < 0.01
+    c = out["camino"]
+    assert min(c) == -10 and max(c) == 10
+    assert c[0] - c[-1] > 0.07  # el salto está en el día 0
+    r2, d2 = serie(choque=0.0, semilla=3)
+    assert un_evento(r2, "TTWO", "QQQ", str(d2.date()))["0_1"]["p_empirico"] > 0.05

@@ -6,7 +6,10 @@ Para cada evento:
 - retorno anormal (RA) = retorno observado − retorno predicho;
 - RA acumulado (RAA) en [0, 1], [-1, 1] y [0, 5];
 - prueba t con la desviación de los residuos de la estimación;
-- percentil: qué tan raro es |RA del día 0| frente a los días normales de la ventana de estimación.
+- percentil: qué tan raro es |RA del día 0| frente a los días normales de la ventana de estimación;
+- p empírico de [0, 1]: proporción de pares de sesiones normales (de la estimación) con un RA acumulado tan
+  grande o mayor en valor absoluto; no supone que los retornos sean normales;
+- camino: RA acumulado desde 10 sesiones antes hasta 10 después del día 0, para ver si hubo anticipación.
 """
 import numpy as np
 import pandas as pd
@@ -59,6 +62,12 @@ def un_evento(r: pd.DataFrame, accion: str, mercado: str, dia0: str, excluir=(),
         return None
     ra0 = out["d0"]["raa"]
     out["percentil_abs"] = float((np.abs(resid) < abs(ra0)).mean())
+    if out["0_1"]:
+        pares = resid[:-1] + resid[1:]
+        out["0_1"]["p_empirico"] = float((np.abs(pares) >= abs(out["0_1"]["raa"])).mean())
+    tramo = r.iloc[max(0, pos - 10):pos + 11]
+    ra_t = (tramo[accion] - (a + b * tramo[mercado])).dropna()
+    out["camino"] = {int(fechas.get_loc(k) - pos): float(v) for k, v in ra_t.cumsum().items()}
     return out
 
 
