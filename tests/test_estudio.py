@@ -57,3 +57,17 @@ def test_camino_y_p_empirico():
     assert c[0] - c[-1] > 0.07  # el salto está en el día 0
     r2, d2 = serie(choque=0.0, semilla=3)
     assert un_evento(r2, "TTWO", "QQQ", str(d2.date()))["0_1"]["p_empirico"] > 0.05
+
+
+def test_excluye_otros_eventos_de_la_estimacion():
+    # Un choque de otro evento dentro de la ventana de estimación inflaría la sigma y escondería el efecto;
+    # al excluirlo se quitan sus ±5 sesiones (11 días) y la sigma vuelve a la del ruido.
+    r, d = serie(choque=0.10)
+    otro = r.index[200]
+    r.loc[otro, "TTWO"] += 0.25
+    sin = un_evento(r, "TTWO", "QQQ", str(d.date()))
+    con = un_evento(r, "TTWO", "QQQ", str(d.date()), excluir=[str(otro.date())])
+    assert con["n_estimacion"] == sin["n_estimacion"] - 11
+    assert sin["sigma"] > 1.3 * con["sigma"]
+    assert abs(con["sigma"] - 0.012) < 0.002
+    assert con["d0"]["t"] > sin["d0"]["t"]
