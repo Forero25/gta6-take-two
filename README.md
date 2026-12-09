@@ -6,7 +6,7 @@ GTA VI no cotiza en bolsa: cotiza Take-Two Interactive (TTWO, Nasdaq), dueña de
 
 Estudio de eventos con modelo de mercado (MacKinlay, 1997):
 
-1. **Eventos** (`src/eventos.py`): 11 anuncios con fecha, hora y fuente. El día 0 es la primera sesión en la que el mercado pudo reaccionar.
+1. **Eventos** (`src/eventos.py`): 12 eventos con fecha, hora y fuente, de la confirmación del desarrollo al lanzamiento (incluye una filtración y el día de las reseñas de la crítica). El día 0 es la primera sesión en la que el mercado pudo reaccionar.
 2. **Retorno normal:** regresión del retorno de TTWO sobre el del Nasdaq-100 (QQQ) en 250 sesiones que terminan 21 sesiones antes del día 0, sin los días cercanos a otros anuncios.
 3. **Retorno anormal:** lo observado menos lo que el modelo esperaba ese día; se acumula en ventanas de [0, 1], [-1, 1] y [0, 5] sesiones.
 4. **Pruebas:** estadístico t con la volatilidad de los residuos, y percentil del movimiento frente a los días normales.
@@ -14,7 +14,7 @@ Estudio de eventos con modelo de mercado (MacKinlay, 1997):
 
 El flujo de GitHub Actions corre cada día hábil después del cierre de Nueva York, así que el evento del lanzamiento se completa solo a medida que pasan las sesiones.
 
-Además: un **p empírico** para cada ventana de dos sesiones (la proporción de pares de sesiones normales de la estimación que se movieron tanto o más, sin suponer normalidad) y el **camino** del retorno anormal acumulado de la sesión −10 a la +10, para ver anticipación o digestión lenta. Doce eventos, incluido el día de las reseñas de la crítica (18-nov-2026).
+Además: un **p empírico** para cada ventana de dos sesiones (la proporción de pares de sesiones normales de la estimación que se movieron tanto o más, sin suponer normalidad) y el **camino** del retorno anormal acumulado de la sesión −10 a la +10, para ver anticipación o digestión lenta. El día de las reseñas de la crítica (18-nov-2026) se estudia como un evento aparte del lanzamiento.
 
 ## Lo que este proyecto no hace
 
@@ -31,4 +31,8 @@ pytest
 python src/correr.py
 ```
 
-Código bajo licencia MIT.
+## Datos y licencias
+
+- **Precios:** Yahoo Finance, descargados con [yfinance](https://github.com/ranaroussi/yfinance) en cada corrida (precios ajustados por dividendos y divisiones). Son para uso personal según los términos de Yahoo; por eso no se guardan ni se redistribuyen: el repositorio solo publica retornos anormales y estadísticas derivadas.
+- **Fechas de los eventos:** la fuente de cada una está en el campo `fuente` de `src/eventos.py` (comunicados de Rockstar y Take-Two, Reuters, Bloomberg y CNBC).
+- **Código:** licencia MIT.
