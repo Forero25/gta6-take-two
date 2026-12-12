@@ -39,16 +39,17 @@ def descargar():
     return df, acciones
 
 
-def main():
-    precios, acciones = descargar()
-    r = retornos(precios)
-    base = estudio(r, EVENTOS, "TTWO", "QQQ")
-    sector = estudio(r, EVENTOS, "TTWO", "ESPO")
-    placebo = estudio(r, EVENTOS, "RBLX", "QQQ")   # Roblox no debería reaccionar a GTA VI
+def armar(precios: pd.DataFrame, acciones: pd.Series, base: dict, sector: dict, placebo: dict, eventos=EVENTOS) -> dict:
+    """Junta los tres estudios por evento, valora el RA acumulado [0, 1] en dólares y promedia por tipo.
+
+    Valor = capitalización al cierre previo al día 0 (precio por acciones en circulación conocidas hasta el día 0)
+    por el RA acumulado [0, 1]. Los promedios usan solo eventos no confundidos y con ventana [0, 1] completa.
+    """
     acciones = acciones.sort_index()
-    acciones.index = pd.to_datetime(acciones.index).tz_localize(None).normalize()
-    salida = {"ultimo_dato": str(r.index[-1].date()), "tickers": TICKERS, "eventos": []}
-    for e in EVENTOS:
+    idx = pd.to_datetime(acciones.index)
+    acciones.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
+    salida = {"ultimo_dato": str(precios.index[-1].date()), "tickers": list(precios.columns), "eventos": []}
+    for e in eventos:
         b = base[e["id"]]
         fila = {**e, "mercado": b, "sector": sector[e["id"]], "placebo": placebo[e["id"]]}
         if b and b["0_1"]:
@@ -60,13 +61,22 @@ def main():
                 fila["capitalizacion_previa_musd"] = cap / 1e6
                 fila["valor_raa_0_1_musd"] = cap * b["0_1"]["raa"] / 1e6
         salida["eventos"].append(fila)
-    # resumen por tipo, solo eventos limpios y con ventana completa
     limpios = [f for f in salida["eventos"] if not f["confundido"] and f["mercado"] and f["mercado"]["0_1"]]
     salida["promedios"] = {}
     for t in sorted({f["tipo"] for f in limpios}):
         v = [f["mercado"]["0_1"]["raa"] for f in limpios if f["tipo"] == t]
         salida["promedios"][t] = {"n": len(v), "raa_0_1_promedio": float(np.mean(v))}
     salida["volatilidad_diaria_normal"] = float(np.median([f["mercado"]["sigma"] for f in salida["eventos"] if f["mercado"]]))
+    return salida
+
+
+def main():
+    precios, acciones = descargar()
+    r = retornos(precios)
+    base = estudio(r, EVENTOS, "TTWO", "QQQ")
+    sector = estudio(r, EVENTOS, "TTWO", "ESPO")
+    placebo = estudio(r, EVENTOS, "RBLX", "QQQ")   # Roblox no debería reaccionar a GTA VI
+    salida = armar(precios, acciones, base, sector, placebo)
     os.makedirs("resultados", exist_ok=True)
     json.dump(salida, open("resultados/estudio_eventos.json", "w"), ensure_ascii=False, indent=1)
     for f in salida["eventos"]:
