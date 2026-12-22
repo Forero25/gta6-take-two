@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from correr import armar  # noqa: E402
+from correr import armar, guardar  # noqa: E402
 
 FECHAS = pd.bdate_range("2026-01-05", periods=10)
 PRECIOS = pd.DataFrame({"TTWO": np.arange(100.0, 110.0), "QQQ": 500.0, "ESPO": 80.0, "RBLX": 60.0}, index=FECHAS)
@@ -51,3 +51,14 @@ def test_sin_acciones_conocidas_antes_del_evento_no_inventa_valor():
     acciones = pd.Series([1e6], index=pd.DatetimeIndex([FECHAS[9]]))
     s = armar(PRECIOS, acciones, BASE, OTROS, OTROS, EVENTOS)
     assert all("valor_raa_0_1_musd" not in e for e in s["eventos"])
+
+
+def test_guardar_rechaza_nan_y_no_pisa_el_archivo_publicado(tmp_path):
+    ruta = tmp_path / "resultados" / "estudio_eventos.json"
+    guardar({"eventos": [], "ultimo_dato": "2026-01-16"}, str(ruta))
+    assert ruta.read_text(encoding="utf-8").startswith("{")
+    antes = ruta.read_bytes()
+    with pytest.raises(ValueError):
+        guardar({"volatilidad_diaria_normal": float("nan")}, str(ruta))
+    assert ruta.read_bytes() == antes
+    assert not (tmp_path / "resultados" / "estudio_eventos.json.parcial").exists()

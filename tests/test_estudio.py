@@ -45,7 +45,7 @@ def test_eventos_bien_formados():
     ids = [e["id"] for e in EVENTOS]
     assert len(ids) == len(set(ids))
     for e in EVENTOS:
-        assert e["dia0"] >= e["fecha"] and pd.Timestamp(e["dia0"]).dayofweek < 5
+        assert e["dia0"] >= e["fecha"] and pd.Timestamp(e["dia0"]).day_of_week < 5
 
 
 def test_camino_y_p_empirico():

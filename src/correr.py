@@ -35,7 +35,13 @@ def descargar():
     df = pd.DataFrame(series).dropna(subset=["TTWO", "QQQ"])
     if len(df) < 1000:
         raise SystemExit(f"Muy pocas sesiones: {len(df)}")
-    acciones = yf.Ticker("TTWO").get_shares_full(start=INICIO, end=fin)
+    for intento in range(3):  # sin acciones en circulación no hay valor en dólares: también se reintenta
+        acciones = yf.Ticker("TTWO").get_shares_full(start=INICIO, end=fin)
+        if acciones is not None and len(acciones):
+            break
+        time.sleep(5)
+    else:
+        raise SystemExit("No se pudieron descargar las acciones en circulación de TTWO")
     return df, acciones
 
 
@@ -70,6 +76,20 @@ def armar(precios: pd.DataFrame, acciones: pd.Series, base: dict, sector: dict, 
     return salida
 
 
+def guardar(salida: dict, ruta="resultados/estudio_eventos.json"):
+    """JSON estricto (un NaN o un infinito no es JSON válido y rompería la lectura del sitio) y escritura atómica:
+    si algo falla, el archivo publicado queda como estaba."""
+    os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
+    parcial = ruta + ".parcial"
+    try:
+        with open(parcial, "w", encoding="utf-8") as f:
+            json.dump(salida, f, ensure_ascii=False, indent=1, allow_nan=False)
+        os.replace(parcial, ruta)
+    finally:
+        if os.path.exists(parcial):
+            os.remove(parcial)
+
+
 def main():
     precios, acciones = descargar()
     r = retornos(precios)
@@ -77,8 +97,7 @@ def main():
     sector = estudio(r, EVENTOS, "TTWO", "ESPO")
     placebo = estudio(r, EVENTOS, "RBLX", "QQQ")   # Roblox no debería reaccionar a GTA VI
     salida = armar(precios, acciones, base, sector, placebo)
-    os.makedirs("resultados", exist_ok=True)
-    json.dump(salida, open("resultados/estudio_eventos.json", "w"), ensure_ascii=False, indent=1)
+    guardar(salida)
     for f in salida["eventos"]:
         m = f["mercado"]
         if m:
