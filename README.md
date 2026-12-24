@@ -4,7 +4,7 @@ GTA VI no cotiza en bolsa: cotiza Take-Two Interactive (TTWO, Nasdaq), dueña de
 
 ## Resultado
 
-Lo que movió a Take-Two fueron los anuncios sobre el juego y su calendario, no los tráilers. Cifras de `resultados/estudio_eventos.json` con datos hasta el 11 de diciembre de 2026 (el flujo las recalcula cada día hábil). El retorno anormal (RA) es lo que TTWO se movió por encima o por debajo de lo que esperaba el modelo de mercado; en un día normal, ese residuo tiene una desviación de 1,7 % (mediana de los eventos). El valor en dólares es la capitalización al cierre previo al día 0 por el RA acumulado [0, 1].
+Lo que movió a Take-Two fueron los anuncios sobre el juego y su calendario, no los tráilers. Cifras de `resultados/estudio_eventos.json`, que el flujo recalcula cada día hábil; `tests/test_readme.py` falla si esta tabla o las cifras del texto dejan de coincidir con ese archivo. El retorno anormal (RA) es lo que TTWO se movió por encima o por debajo de lo que esperaba el modelo de mercado; en un día normal, ese residuo tiene una desviación de 1,7 % (mediana de los eventos). El valor en dólares es la capitalización al cierre previo al día 0 por el RA acumulado [0, 1].
 
 | Evento | Día 0 | RA acumulado [0, 1] | t | p empírico | Millones de US$ | Placebo (RBLX) |
 |---|---|---|---|---|---|---|
